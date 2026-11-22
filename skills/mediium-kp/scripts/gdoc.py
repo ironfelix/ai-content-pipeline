@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Google Doc для КП МедИИума: создать из HTML и точечно править готовый документ.
 
-  gdoc.py create kp.html "КП МедИИум для <клиники>"   # новый Doc, доступ по ссылке на редактирование
+  gdoc.py create kp.html "КП МедИИум для <клиники>"   # новый закрытый Doc
   gdoc.py dump   <docId>                              # абзацы и таблицы с индексами + комментарии
   gdoc.py edit   <docId> edits.json                   # правки, см. формат ниже
 
@@ -56,7 +56,7 @@ def text(p):
     return "".join(e.get("textRun", {}).get("content", "") for e in p["elements"])
 
 
-def create(html_path, title):
+def create(html_path, title, link_role=None):
     html = Path(html_path).read_bytes()
     b = "====" + uuid.uuid4().hex
     meta = json.dumps({"name": title, "mimeType": "application/vnd.google-apps.document"}).encode()
@@ -64,7 +64,9 @@ def create(html_path, title):
            (f"\r\n--{b}\r\nContent-Type: text/html; charset=UTF-8\r\n\r\n").encode() + html + f"\r\n--{b}--".encode()
     r = call("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,webViewLink",
              body, ctype="multipart/related; boundary=" + b)
-    call(f"https://www.googleapis.com/drive/v3/files/{r['id']}/permissions", {"role": "writer", "type": "anyone"})
+    if link_role:
+        call(f"https://www.googleapis.com/drive/v3/files/{r['id']}/permissions",
+             {"role": link_role, "type": "anyone"})
     print(r["id"])
     print(f"https://docs.google.com/document/d/{r['id']}/edit")
 
@@ -169,6 +171,9 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "create" and len(sys.argv) == 4:
         create(sys.argv[2], sys.argv[3])
+    elif (cmd == "create" and len(sys.argv) == 6 and sys.argv[4] == "--link-role"
+          and sys.argv[5] in ("reader", "writer")):
+        create(sys.argv[2], sys.argv[3], link_role=sys.argv[5])
     elif cmd == "dump" and len(sys.argv) == 3:
         dump(sys.argv[2])
     elif cmd == "edit" and len(sys.argv) == 4:

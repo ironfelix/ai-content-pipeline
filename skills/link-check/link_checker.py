@@ -97,7 +97,11 @@ def fetch(url, method="GET", timeout=20, retries=2):
                     pass
             return r.status, raw.decode("utf-8", "ignore")
         except urllib.error.HTTPError as e:
-            return e.code, ""          # реальный HTTP-код (404 и т.п.) — не ретраим
+            if not 500 <= e.code < 600 or e.code == 501:
+                return e.code, ""
+            last = (e.code, "")
+            if attempt < retries:
+                time.sleep(1.5)
         except Exception as e:
             last = (0, str(e)[:50])    # таймаут/DNS — транзиент, ретраим
             if attempt < retries:
@@ -244,7 +248,7 @@ def main():
     alive = []
     def check(l):
         st, _ = fetch(l, method="HEAD")
-        if st in (0, 403, 405, 501):           # HEAD не поддержан/запрещён → GET
+        if st in (0, 403, 404, 405, 410) or 500 <= st < 600:           # HEAD не поддержан/запрещён → GET
             st, _ = fetch(l, method="GET")
         return l, st
     with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
@@ -262,8 +266,9 @@ def main():
     def is_ssl_invalid(l):
         return urllib.parse.urlparse(l).netloc in ssl_invalid_hosts
 
-    dead = sorted([(st, l) for st, l in broken if st in (404, 410) or 500 <= st < 600])
-    unver = sorted([(st, l) for st, l in broken if not (st in (404, 410) or 500 <= st < 600)],
+    dead = sorted([(st, l) for st, l in broken if st in (404, 410)])
+    server_errors = sorted([(st, l) for st, l in broken if 500 <= st < 600])
+    unver = sorted([(st, l) for st, l in broken if st not in (404, 410) and st < 500],
                    key=lambda x: (-1 if x[0] == 0 else x[0]))
     ssl_alive = sorted([(st, l) for st, l in alive if is_ssl_invalid(l)])
 
@@ -275,7 +280,9 @@ def main():
             print(f"\n[{label}]{flag} {l}")
             for s in sorted(src[l])[:4]:
                 print(f"      ← {s}")
-    show(dead, "🔴 ТОЧНО МЁРТВЫЕ (404/410/5xx) — чинить")
+    show(dead, "🔴 НЕ НАЙДЕНЫ (404/410 после GET)")
+    if server_errors:
+        show(server_errors, "🟠 СЕРВЕРНЫЕ ОШИБКИ (5xx) — перепроверить")
     show(unver, "🟡 НЕ ПРОВЕРИЛИСЬ (403/429/таймаут — часто бот-блок соцсетей, глянуть вручную)")
     if ssl_alive:
         show(ssl_alive, "🟠 SSL НЕВАЛИДЕН (контент отдаётся, но сертификат битый — не считать живыми молча)")
@@ -293,6 +300,7 @@ def main():
             "links_checked": len(links),
             "bad_sitemap_pages": [{"status": st, "url": pg} for st, pg in sorted(bad_pages)],
             "dead": as_items(dead),
+            "server_errors": as_items(server_errors),
             "unverified": as_items(unver),
             "ssl_invalid_alive": as_items(ssl_alive),
             "ssl_invalid_hosts": sorted(ssl_invalid_hosts),
