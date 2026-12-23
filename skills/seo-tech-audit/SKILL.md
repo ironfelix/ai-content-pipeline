@@ -114,6 +114,12 @@ curl -s -H "Authorization: OAuth $YANDEX_WEBMASTER_TOKEN" \
 
 Базовые условия для индексации Яндекс Нейро, ChatGPT, Perplexity, Google AI Overviews.
 
+#### 9.0. Допуск в ИИ-поиск Google
+
+- Выбери в Search Console ресурс сайта и открой «Настройки → Search generative AI». Запиши текущее состояние Include / Exclude / Inherit. При наследовании проверь, какое состояние приходит от родительского ресурса, и отметь переопределения для важных разделов. Если доступ к интерфейсу отсутствует, пометь настройку как непроверенную. По публичному `robots.txt` её определить нельзя. [Справка Google](https://support.google.com/webmasters/answer/16908024).
+- Для приоритетных URL проверь фактическую индексацию в Search Console и право на текстовый сниппет. Смотри HTML и заголовки ответа `X-Robots-Tag` на `noindex`, `nosnippet`, `max-snippet`, единичные фрагменты с `data-nosnippet`. Интерпретируй их по назначению страницы. `Google-Extended` управляет отдельными способами использования контента в продуктах Google. Участием в AI Overviews и AI Mode управляет настройка Search Console. [Документация Google](https://developers.google.com/search/docs/fundamentals/gen-ai-controls).
+- Для локального бизнеса сверяй доступные профили филиалов в Google Business Profile с сайтом. Пиши конкретные расхождения в названии, адресе, телефоне, часах и URL. [Данные о бизнесе в Google](https://developers.google.com/search/docs/appearance/establish-business-details#claim-your-local-business).
+
 #### 9.1. /llms.txt
 - Получи `https://<domain>/llms.txt` через WebFetch
 - Если 404, отметь отсутствие для справки. Предлагай файл только при названном потребителе, который его использует.

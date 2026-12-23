@@ -27,6 +27,13 @@ AI Content Pipeline — это набор скиллов для ИИ-агент�
 
 Подробно все шесть принципов, проверки и серверный режим описаны на [ivanilin.ru/skills](https://ivanilin.ru/skills/#methodology).
 
+## ИИ-поиск Google и заголовки разделов
+
+- **Допуск в ИИ-поиск.** `/seo-tech-audit` проверяет Search Console → Настройки → Search generative AI, включая наследование от родительского ресурса. Для ключевых страниц сверяет индексацию и доступность сниппета. Для локального бизнеса сравнивает доступные профили филиалов в Google Business Profile с сайтом. [Настройка Search Console](https://support.google.com/webmasters/answer/16908024) · [Сведения о бизнесе](https://developers.google.com/search/docs/appearance/establish-business-details).
+- **Замер.** `/tracker` сохраняет показы, клики и CTR ИИ-поиска по URL за сопоставимые периоды. Темы, динамику и долю показов берёт из Insights, когда данные доступны. Если проект ведёт видео или соцсети на поддерживаемой платформе, можно смотреть её подтверждённый ресурс. [Отчёт по ИИ-поиску](https://support.google.com/webmasters/answer/16984139) · [Insights](https://support.google.com/webmasters/answer/16308503) · [Видео и соцсети](https://developers.google.com/search/docs/monitor-debug/analyze-social-video-content).
+- **Точность.** `/tracker` сохраняет фрагмент ИИ-ответа и URL источника. `/page-optimizer` исправляет на странице подтверждённую ошибку, устаревшие данные или двусмысленность. Ошибку самого ответа фиксируем для обратной связи Google. [Порядок разбора](https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality#troubleshooting-and-reporting-issues).
+- **М18.** Заголовок помогает найти раздел, а текст выполняет его обещание. Для короткого вопроса ответ даём рано. В сравнении, инструкции или кейсе можно сначала объяснить условия. Форму H2 выбираем по задаче, а подзапросы используем для полноты темы. [Скилл Quality Gate](skills/quality-gate/SKILL.md) · [Руководство Google](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide).
+
 ## Что изменилось, что работает, на чём это стоит
 
 Данные на 15 ноября 2026. Подробности с источниками, методами и уровнями уверенности лежат на [странице методологии](https://ironfelix.github.io/ai-seo-pipeline/).
